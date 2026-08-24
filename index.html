@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lowe's Market - Premium Liquid Glass Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .header {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d4a574;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(212, 165, 116, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .cards-container {
+            position: absolute;
+            top: 150px;
+            left: 40px;
+            width: 300px;
+            pointer-events: auto;
+            z-index: 15;
+        }
+
+        .premium-card {
+            background: rgba(26, 58, 82, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #d4a574;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .premium-card:hover {
+            border-color: rgba(212, 165, 116, 0.8);
+            box-shadow: 0 12px 48px rgba(212, 165, 116, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .premium-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #d4a574;
+            margin-bottom: 8px;
+        }
+
+        .card-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+        }
+
+        .button-group {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .premium-button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .premium-button.primary {
+            background: linear-gradient(135deg, #d4a574 0%, #c89450 100%);
+            color: #1a3a52;
+            box-shadow: 0 8px 24px rgba(212, 165, 116, 0.3);
+        }
+
+        .premium-button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(212, 165, 116, 0.5);
+        }
+
+        .premium-button.secondary {
+            background: rgba(212, 165, 116, 0.1);
+            color: #d4a574;
+            border: 1px solid rgba(212, 165, 116, 0.5);
+            box-shadow: 0 4px 16px rgba(212, 165, 116, 0.1);
+        }
+
+        .premium-button.secondary:hover {
+            background: rgba(212, 165, 116, 0.2);
+            border-color: rgba(212, 165, 116, 0.8);
+            box-shadow: 0 8px 24px rgba(212, 165, 116, 0.2);
+        }
+
+        .premium-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .premium-button:active::before {
+            left: 100%;
+        }
+
+        .info-panel {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            background: rgba(26, 58, 82, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 165, 116, 0.3);
+            border-radius: 8px;
+            padding: 15px 20px;
+            pointer-events: auto;
+            max-width: 300px;
+            z-index: 20;
+        }
+
+        .info-title {
+            font-size: 12px;
+            color: #d4a574;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .stats {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            display: flex;
+            gap: 30px;
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        .stat-item {
+            text-align: right;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #d4a574;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                top: 20px;
+                left: 20px;
+            }
+
+            .cards-container {
+                left: 20px;
+                top: 100px;
+                width: 250px;
+            }
+
+            .button-group {
+                bottom: 20px;
+                right: 20px;
+                flex-direction: column;
+            }
+
+            .info-panel {
+                left: 20px;
+                bottom: 20px;
+            }
+
+            .stats {
+                top: 20px;
+                right: 20px;
+                gap: 15px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="ui-overlay">
+        <div class="header">
+            <div class="logo">LOWE'S MARKET</div>
+            <div class="tagline">PREMIUM EXPERIENCE</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="fps">60</div>
+                <div class="stat-label">FPS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="particles">0</div>
+                <div class="stat-label">PARTICLES</div>
+            </div>
+        </div>
+
+        <div class="cards-container">
+            <div class="premium-card">
+                <div class="card-title">✨ Premium Fluid</div>
+                <div class="card-text">Experience the fluid dynamics of a liquid glass surface that responds naturally to your touch.</div>
+            </div>
+            <div class="premium-card">
+                <div class="card-title">🌊 Wave Physics</div>
+                <div class="card-text">Realistic wave propagation with damping and natural oscillation patterns.</div>
+            </div>
+            <div class="premium-card">
+                <div class="card-title">✨ 3D Depth</div>
+                <div class="card-text">Glossy refraction, reflections, and suspended particles create stunning visual depth.</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="premium-button secondary" id="resetBtn">Reset Liquid</button>
+            <button class="premium-button primary" id="actionBtn">Create Ripple</button>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-title">💧 Interaction</div>
+            <div class="info-text">Move your cursor across the liquid. Click to create ripples. Drag to create fluid displacement.</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="liquid-glass.js"></script>
+</body>
+</html>
